@@ -8,8 +8,8 @@
   Go game 'Baduk' written in Clojure for the fun of machine learning and
   super non-human intelligence!
 
-  Baduk is the Korean ruleset on the classical East Asian boardgame also known
-  as Go.
+  Baduk is the Korean ruleset on the classical East Asian boardgame also
+  known as Go.
 
   *Version 0.1.4-SNAPSHOT*
 
