@@ -31,8 +31,10 @@
 
 (defn position->new
   "Helper function for transforming position vector or map.
-   1. Create a vector [x y] from a map with {:x-pos x, :y-pos y}, {:x-pos 1, :y-pos 1} -> [0 0]
-   2. Creates a {:x-pos x, :y-pos y} map from [x y] values, , [0 0] -> {:x-pos 1, :y-pos 1}"
+   1. Creates a vector [x y] from a map with
+      {:x-pos x, :y-pos y}, {:x-pos 1, :y-pos 1} -> [0 0]
+   2. Creates a {:x-pos x, :y-pos y} map from
+      [x y] values [0 0] -> {:x-pos 1, :y-pos 1}"
   ([m]
    [(:x-pos m) (:y-pos m)])
   ([x y]
@@ -40,15 +42,15 @@
     :y-pos y}))
 
 (defn update-position-at-board
-  "Updates the board at the specified x and y position with the given value.
-   The value is a player :black or :white or nil.
-
+  "Updates the board at the specified x and y position with the
+   given a value player, :black, :white or nil.
    Returns a new board with the updated position."
   [{:keys [x-pos y-pos player]} board]
   (assoc-in board [y-pos x-pos] player))
 
 (defn value-at-position
-  "Gets state of a given position on board.
+  "Gets state player value, :black :white or nil of a given
+   position on board.
    - position x is horisontal,
    - position y is vertical."
   [{:keys [x-pos y-pos]} board]

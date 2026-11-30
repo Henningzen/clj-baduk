@@ -16,7 +16,8 @@
   ^{:author "Henning Jansen"
     :doc    "clj-go.dev namespace for exploration and development, work-in-progres"
     :added "0.1.2"}
-  (:require [jansenh.clj-baduk.core :refer :all]
+  (:require [clojure.pprint :refer [pprint]]
+            [jansenh.clj-baduk.core :refer :all]
             [jansenh.clj-baduk.board :refer [board-state]]
             [jansenh.clj-baduk.engine :refer :all]
             [jansenh.clj-baduk.terminal-board :refer [symbolic-board]]
@@ -54,69 +55,119 @@
   {:board (:board @board-state)
    :current-player (:current-player @board-state)})
 
-
-(defn println-current-board-state->
-  "Printline utility for current board state.
-   Note:    Not pure function, and not very flexible; strongly tied
-            to the game state map from ns 'board.
-   Returns: nil (dirty with side-effects, our imperative shell).  "
-  ([m]
-   (println "\n" (symbolic-board (:board (m)))
-            (str "\nPlayer: " (name (:current-player (m))) "\n"))))
-
-
-(defn println-point->terminal-board
+(defn point->terminal-board
   "Set any point(s).
    Provided a point map '{:player :black, :x-pos 0, :y-pos 0}' and
    a board map, this function will println a terminal-board with an
    updated point.
-   Returns: nil (side-effect 'println'. "
+   Returns: string "
   [stone board]
   (->> board
        (update-position-at-board stone)
-       (symbolic-board)
-       (println)))
+       (symbolic-board)))
+
+(defn board-state->str
+  "Pure function, format current board state into printable string.
+   Returns: String"
+  ([m]
+   (str "\n" (symbolic-board (:board m))
+            (str "\nPlayer: " (name (:current-player m)) "\n"))))
 
 ;;; ----------------------------------------------------------------------------
 ;;  Useful REPL in-editor tooling
 ;;
-
 (comment
 
-  ;; Start Graphics game engine
-  ;;
+  ;;; Start Graphics game engine
+  ;;  --------------------------
+
   (refresh-all)  ; call this from ns user for now...
   (clj-baduk)
 
-  ;; Utilities stuff
-  ;;
-  (numeric-board 19)
-  (patterned-board 19)
+  ;;; Utilities stuff
+  ;;  ---------------
 
-  ;; ----
+  (numeric-board 13)
+  (patterned-board 13)
 
+  ;;; In-flight REPL printline's
+  ;;  --------------------------
+  
+  ;; place a stone on a given board:
+  (println (point->terminal-board (conj {:player :white } (position->new 1 1))(:board (current-board-state))))
 
-  ;;; Playful board-states
-  ;;  --------------------
-  ;;
-  ;; We de-ref the Graphics board atom in the 'current-board-state' function
-  ;; above, and here we throw that game state map onto a REPL tool function,
-  ;; 'terminal-board' for pretty-printing raw game state data.
-  ;; Being a Clojure developer is the next best thing ever, after simplu being
-  ;; alive!
-  ;;
+  ;; Printline current board-state (the UI state in REPL.)
+  (->> (current-board-state)
+       board-state->str
+       println)
+  ,
+  )
+
+;;; Playful board-states
+;;  --------------------
+;;
+;; We de-ref the Graphics board atom in the 'current-board-state' function
+;; above, and here we throw that game state map onto a REPL tool function,
+;; 'terminal-board' for pretty-printing raw game state data.
+;; Being a Clojure developer is the next best thing ever, after simplu being
+;; alive!
+;;
+(comment
+
+  ;; Pure part is testable without the Swing board:
+  (board-state->str
+   {:board          (empty-board-vector 9)
+    :current-player :black})
 
   (do
-    #_(println "\n- - - - - - - - - - - - -")
-    (println "\n")
+    (println "\n- - - - - - - - - - - - -\n")
     (println
      (->> (:board (current-board-state))
           symbolic-board))
-    (println (str "Current player: "
-                  (name (:current-player (current-board-state))))))
+    (println (str "\nCurrent player: " (name (:current-player (current-board-state)))
+                  "\n")))
 
-  ,
-  )
+
+  (let [{:keys [board current-player]} (current-board-state)]
+    (println "\n- - - - - - - - - - - - -\n")
+    (println (symbolic-board board))
+    (println (str "\nCurrent player: " (name current-player) "\n")))
+
+
+  (defn board-state->str
+    "Pure: game-state map -> printable string."
+    [{:keys [board current-player]}]
+    (str "\n- - - - - - - - - - - - -\n\n"
+         (symbolic-board board)
+         "\n\nCurrent player: " (name current-player) "\n"))
+
+  (defn print-board-state
+    "Imperative shell: Threading macro, prints the current live board state."
+    []
+    (-> (current-board-state)
+        board-state->str
+        println))
+
+    (defn print-board-state
+    "Imperative shell: Composable prints the current live board state."
+    []
+    (comp (current-board-state) board-state->str println)
+)
+    (print-board-state)
+
+    (do
+      (println "\n- - - - - - - - - - - - -\n")
+      (println
+       (->> (:board (current-board-state))))
+      (println (str "\nCurrent player: " (name (:current-player (current-board-state)))
+                    "\n")))
+
+    ,
+    )
+
+
+
+
 
 ;;; Raw go board datastructure example
 ;;  ----------------------------------
@@ -138,10 +189,14 @@
        [:black nil nil nil :white nil nil nil :white]]
       symbolic-board))
 
-  ;; --->
-  )
+;; --->
 
 
+;; ---------------------------------------------------------------------------
+;;
+;; --- TODO: Bits & Pieces, fragments and leftovers.
+;;           Migrate into tests, or clean up and move up
+;;
 (comment
 
   ;; TODO; These are valuable tests!

@@ -58,25 +58,26 @@
 
 ** Testing
 
-   #+BEGIN_SRC shell
-     clojure -T:build test
-     clojure -X:test
-   #+END_SRC
+#+BEGIN_SRC shell
+  clojure -T:build test
+  clojure -X:test
+#+END_SRC
 
 
 ** Source code formatting
 
-   We use [[https://github.com/weavejester/cljfmt][weavejester's cljfmt]] for source code formatting.
+We use [[https://github.com/weavejester/cljfmt][weavejester's cljfmt]] for source code formatting.
 
-   #+BEGIN_SRC shell
-     clj -Tcljfmt check
-     clj -Tcljfmt fix
-   #+END_SRC
+#+BEGIN_SRC shell
+  clj -Tcljfmt check
+  clj -Tcljfmt fix
+#+END_SRC
 
 
 ** Commit Message Format
 
 Follow Conventional Commits:
+
 | label       | description                           |
 |-------------+---------------------------------------|
 | *feat:*     | Add new feature                       |
@@ -94,7 +95,8 @@ Follow Conventional Commits:
 
 
 * Changelog
-  We keep a [[file:CHANGELOG.org][changelog]]!
+
+We keep a [[file:CHANGELOG.org][changelog]]!
 
 
 * License
@@ -113,6 +115,7 @@ option) any later version, with the GNU Classpath Exception which is available
 at https://www.gnu.org/software/classpath/license.html.
 
 ** Contact
+
 For any questions or feedback, please contact:
 
 Henning Jansen
