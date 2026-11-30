@@ -1,20 +1,18 @@
 {:paths ["src" "resources"]
  :deps {org.clojure/clojure {:mvn/version "1.12.6"}
-        seesaw/seesaw {:mvn/version "1.5.0"}
-        org.clojure/tools.deps {:mvn/version "0.31.1646"}
-        org.clojure/tools.namespace {:mvn/version "1.5.1"}}
+        seesaw/seesaw {:mvn/version "1.5.0"}}
 
  :aliases {:run-m {:main-opts ["-m" "jansenh.clj-baduk"]}
+
            :run-x {:ns-default jansenh.clj-baduk
-                   :exec-fn clj-baduk
-                   :exec-args {}}
+                   :exec-fn    clj-baduk
+                   :exec-args  {}}
 
            :build {:deps {io.github.clojure/tools.build {:mvn/version "0.10.14"}}
                    :ns-default build}
 
            :dev {:extra-paths ["dev"]
-                 :main user
-                 :repl-options {:init-ns user}}
+                 :extra-deps  {org.clojure/tools.namespace {:mvn/version "1.5.1"}}}
 
            :test {:extra-paths ["test"]
                   :extra-deps  {org.clojure/test.check {:mvn/version "1.1.3"}
