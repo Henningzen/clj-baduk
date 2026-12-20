@@ -16,21 +16,200 @@
   ^{:author "Henning Jansen"
     :doc    "clj-go.dev namespace for exploration and development, work-in-progres"
     :added "0.1.2"}
-  (:require [user :refer [println-point->terminal-board println-point->terminal-board]]
-            [jansenh.clj-go.engine :refer :all]
-            [jansenh.clj-go.terminal-board :refer [symbolic-board]]
-            [jansenh.clj-go.utilities :refer [stone  empty-board-vector]]))
+  (:require [clojure.pprint :refer [pprint]]
+            [jansenh.clj-baduk.core :refer :all]
+            [jansenh.clj-baduk.board :refer [board-state]]
+            [jansenh.clj-baduk.engine :refer :all]
+            [jansenh.clj-baduk.terminal-board :refer [symbolic-board]]
+            [jansenh.clj-baduk.utilities :refer [numeric-board patterned-board]]
+            [jansenh.clj-baduk.terminal-board :refer [symbolic-board]]
+            [jansenh.clj-baduk.utilities :refer [stone  empty-board-vector]]))
+
+;;; Graphics game engine, Current board state and REPL tooling
+;;  ----------------------------------------------------------
+;;
+;;  The following is a set of REPL function for starting the Graphics game
+;;  board from a REPL, capture game-state from the live Graphics game board
+;;  (if a session is active).
+;;  With the game state data map, we can invoke that state in our
+;;  'jansenh.clj-go.terminal-board' namespace and explore with stuff in
+;;  'utilities' namespace, or carry stuff over in the 'user.dev' namespace.
+;;
+;;  NOTE: See '(comment) section below for more useful tools
+;;
+;;  Happy REPL'ing!
+;;
+
+(defn start-game
+  "Starts the Graphics game engine in ns 'board'.
+   TODO: Add a 'stop-game' function asap, and compound a 'restart-game'
+   Returns: Javax.Swing object (active Graphics board, internal game state).  "
+  []
+  (clj-baduk))
+
+
+(defn current-board-state
+  "Current board state, dereffed from atom in ns 'board.
+   Returns: Game-state map.  "
+  []
+  {:board (:board @board-state)
+   :current-player (:current-player @board-state)})
+
+(defn point->terminal-board
+  "Set any point(s).
+   Provided a point map '{:player :black, :x-pos 0, :y-pos 0}' and
+   a board map, this function will println a terminal-board with an
+   updated point.
+   Returns: string "
+  [stone board]
+  (->> board
+       (update-position-at-board stone)
+       (symbolic-board)))
+
+(defn board-state->str
+  "Pure function, format current board state into printable string.
+   Returns: String"
+  ([m]
+   (str "\n" (symbolic-board (:board m))
+            (str "\nPlayer: " (name (:current-player m)) "\n"))))
+
+;;; ----------------------------------------------------------------------------
+;;  Useful REPL in-editor tooling
+;;
+(comment
+
+  ;;; Start Graphics game engine
+  ;;  --------------------------
+
+  (refresh-all)  ; call this from ns user for now...
+  (clj-baduk)
+
+  ;;; Utilities stuff
+  ;;  ---------------
+
+  (numeric-board 13)
+  (patterned-board 13)
+
+  ;;; In-flight REPL printline's
+  ;;  --------------------------
+  
+  ;; place a stone on a given board:
+  (println (point->terminal-board (conj {:player :white } (position->new 1 1))(:board (current-board-state))))
+
+  ;; Printline current board-state (the UI state in REPL.)
+  (->> (current-board-state)
+       board-state->str
+       println)
+  ,
+  )
+
+;;; Playful board-states
+;;  --------------------
+;;
+;; We de-ref the Graphics board atom in the 'current-board-state' function
+;; above, and here we throw that game state map onto a REPL tool function,
+;; 'terminal-board' for pretty-printing raw game state data.
+;; Being a Clojure developer is the next best thing ever, after simplu being
+;; alive!
+;;
+(comment
+
+  ;; Pure part is testable without the Swing board:
+  (board-state->str
+   {:board          (empty-board-vector 9)
+    :current-player :black})
+
+  (do
+    (println "\n- - - - - - - - - - - - -\n")
+    (println
+     (->> (:board (current-board-state))
+          symbolic-board))
+    (println (str "\nCurrent player: " (name (:current-player (current-board-state)))
+                  "\n")))
+
+
+  (let [{:keys [board current-player]} (current-board-state)]
+    (println "\n- - - - - - - - - - - - -\n")
+    (println (symbolic-board board))
+    (println (str "\nCurrent player: " (name current-player) "\n")))
+
+
+  (defn board-state->str
+    "Pure: game-state map -> printable string."
+    [{:keys [board current-player]}]
+    (str "\n- - - - - - - - - - - - -\n\n"
+         (symbolic-board board)
+         "\n\nCurrent player: " (name current-player) "\n"))
+
+  (defn print-board-state
+    "Imperative shell: Threading macro, prints the current live board state."
+    []
+    (-> (current-board-state)
+        board-state->str
+        println))
+
+    (defn print-board-state
+    "Imperative shell: Composable prints the current live board state."
+    []
+    (comp (current-board-state) board-state->str println)
+)
+    (print-board-state)
+
+    (do
+      (println "\n- - - - - - - - - - - - -\n")
+      (println
+       (->> (:board (current-board-state))))
+      (println (str "\nCurrent player: " (name (:current-player (current-board-state)))
+                    "\n")))
+
+    ,
+    )
 
 
 
-;; TODO; These are valuable tests!
-(->> (empty-board-vector 19)
-     (update-position-at-board {:x-pos 1 :y-pos 1 :player :black})
-     (value-at-position {:x-pos 1 :y-pos 1 :player :black}))
 
-(update-position-at-board {:x-pos 1 :y-pos 1 :player :black} (empty-board-vector 19))
 
-(->> empty-board-vector (update-position-at-board {:x-pos 1 :y-pos 1 :value :black}))
+;;; Raw go board datastructure example
+;;  ----------------------------------
+;;
+;; We can capture live board states from the Graphical Board
+;; and use in REPL, e.g. for furher exploration with terminal-board
+;; or create unit-tests on the data
+;;
+
+(println
+ (->> [[:black nil nil nil :black nil nil nil :white]
+       [:white nil nil nil nil nil nil nil :black]
+       [:black nil nil nil nil nil nil nil :white]
+       [:white nil nil nil nil nil nil nil :black]
+       [:black nil nil nil :black nil nil nil :white]
+       [:white nil nil nil nil nil nil nil :black]
+       [:black nil nil nil nil nil nil nil :white]
+       [:white nil nil nil nil nil nil nil :black]
+       [:black nil nil nil :white nil nil nil :white]]
+      symbolic-board))
+
+;; --->
+
+
+;; ---------------------------------------------------------------------------
+;;
+;; --- TODO: Bits & Pieces, fragments and leftovers.
+;;           Migrate into tests, or clean up and move up
+;;
+(comment
+
+  ;; TODO; These are valuable tests!
+  (->> (empty-board-vector 19)
+       (update-position-at-board {:x-pos 1 :y-pos 1 :player :black})
+       (value-at-position {:x-pos 1 :y-pos 1 :player :black}))
+
+  (update-position-at-board {:x-pos 1 :y-pos 1 :player :black} (empty-board-vector 19))
+
+  (->> (empty-board-vector 19) (update-position-at-board {:x-pos 1 :y-pos 1 :value :black}))
+
+  ;; --->
+  )
 
 (comment
   (println-point->terminal-board {:player :black :x-pos 18 :y-pos 18} (empty-board-vector 19))
