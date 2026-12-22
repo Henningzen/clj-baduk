@@ -56,6 +56,34 @@
    #+END_SRC
 
 
+** Clay notebook (Noj sphere)
+
+   The gamestate map rendered hiccup-style inline in a Clay notebook.
+
+   For now - use the REPL and initiate the notebooks from the comments
+   section in `notebooks/notebook.clj`, then render the actual gamestates
+   in `notebooks/gamestates.clj`
+  
+   #+BEGIN_SRC shell
+
+     # TODO: Work in progress - not fully functional yet:
+     # render the notebook statically to docs/gamestates.html:
+     clojure -M:dev:clay -r notebooks/gamestates.clj
+     # or run live/watch:
+     clojure -M:dev:clay dev
+   #+END_SRC
+
+   #+BEGIN_SRC clojure
+
+     ;;; TODO: Work in progress - not fully functional yet:
+     ;; from a REPL with the :dev alias:
+     (require 'gamestates)
+     (gamestates/start-server!)  ; => "http://localhost:8080/"
+     ;; routes: /  /gamestate/<name>  /gamestate/<name>/edn
+     ;;         ('live' derefs the Swing board atom per request)
+   #+END_SRC
+
+
 ** Testing
 
 #+BEGIN_SRC shell

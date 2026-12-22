@@ -12,7 +12,11 @@
                    :ns-default build}
 
            :dev {:extra-paths ["dev"]
-                 :extra-deps  {org.clojure/tools.namespace {:mvn/version "1.5.1"}}}
+                 :extra-deps  {org.clojure/tools.namespace {:mvn/version "1.5.1"}
+                               org.scicloj/noj {:mvn/version "2-beta24"}}}
+
+           :clay {:extra-deps {org.scicloj/clay {:mvn/version "2.0.14"}}
+                  :main-opts  ["-m" "scicloj.clay.v2.main"]}
 
            :test {:extra-paths ["test"]
                   :extra-deps  {org.clojure/test.check {:mvn/version "1.1.3"}
