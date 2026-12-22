@@ -10,6 +10,12 @@
 
 ** [Unreleased]
 *** Feature
+    - Clay notebook 'notebooks/gamestates.clj' (ns 'notebooks/gamestates')
+      in the Noj sphere: Go gamestates as native Clojure maps, rendered
+      hiccup-style -- inline in the notebook
+      - org.scicloj/noj added to the ':dev' alias.
+      - new ':clay' runner alias.
+      - Render statically: clojure -M:dev:clay -r notebooks/gamestates.clj
 *** Changed
 *** Removed
 

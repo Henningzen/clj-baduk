@@ -1,5 +1,5 @@
 ;;; src/jansenh/clj-baduk/terminal-board.clj  ---  Go game terminal board
-
+;
 ;   Copyright (c) Henning Jansen 2025 - 2026
 ;   The use and distribution terms for this software are covered by the
 ;   Eclipse Public License 2.0 (https://opensource.org/license/epl-2-0)

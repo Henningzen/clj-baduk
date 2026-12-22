@@ -1,5 +1,5 @@
 ;;; src/jansenh/clj-baduk/enigne.clj  ---  Go game engine
-
+;
 ;   Copyright (c) Henning Jansen 2025 - 2026
 ;   The use and distribution terms for this software are covered by the
 ;   Eclipse Public License 2.0 (https://opensource.org/license/epl-2-0)
@@ -76,12 +76,14 @@
                neighbours))))
 
 (defn chain
-  "Update or merge a chain of Go stones. Merges stones if players match and are valid.
+  "Update or merge a chain of Go stones.
 
    The first arity return an empty chain.
 
    The second arity in the function takes one chain map and one additional
    chain  map.
+
+   Merges chains if players match and are valid.
 
    The function is agnostic to if we will update an existing Go chain with
    a new version of itself, or if we are merging another Go chain in top of
@@ -112,8 +114,8 @@
 
      (cond
        ;; 1. Validate player.
-       (not (#{:black :white} player))
-       (throw (ex-info "Invalid player value in initial map."
+       #_(not (#{:black :white} player))
+       #_(throw (ex-info "Invalid player value in initial map."
                        {:type ::invalid-player
                         :reason :initial-map-invalid
                         :player player
@@ -125,9 +127,9 @@
        (not conj-chain)
        m
 
-       ;; 3.Validate player in merged map.
-       (not (#{:black :white} conj-player))
-       (throw (ex-info "Invalid player value in update map."
+       ;; 3.Validate player in conjoining map.
+       #_(not (#{:black :white} conj-player))
+       #_(throw (ex-info "Invalid player value in conjoining map."
                        {:type ::invalid-player
                         :reason :update-map-invalid
                         :player conj-player

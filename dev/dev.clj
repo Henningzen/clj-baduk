@@ -1,5 +1,5 @@
 ;;; dev.clj --- clj-go.dev namespace for exploration and development, work-in-progres
-
+;
 ;   Copyright (c) Henning Jansen 2025 - 2026
 ;   The use and distribution terms for this software are covered by the
 ;   Eclipse Public License 2.0 (https://opensource.org/license/epl-2-0)
@@ -7,7 +7,7 @@
 ;   By using this software in any fashion, you are agreeing to be bound by
 ;   the terms of this license. You must not remove this notice, or any other,
 ;   from this software.
-
+;
 ;; Author:  Henning Jansen - henning.jansen@jansenh.no
 ;; Date:    September 2025
 ;; License: Eclipse Public License 2.0 - http://www.eclipse.org/legal/epl-2.0
@@ -73,27 +73,25 @@
    (str "\n" (symbolic-board (:board m))
             (str "\nPlayer: " (name (:current-player m)) "\n"))))
 
+
 ;;; ----------------------------------------------------------------------------
 ;;  Useful REPL in-editor tooling
 ;;
 (comment
 
-  ;;; Start Graphics game engine
-  ;;  --------------------------
+  ;;; --- Start Graphics game engine
+  ;;
 
-  (refresh-all)  ; call this from ns user for now...
+  (refresh-all)                    ; call this from ns user for now...
   (clj-baduk)
 
-  ;;; Utilities stuff
-  ;;  ---------------
-
+  ;; Utilities stuff
   (numeric-board 13)
   (patterned-board 13)
 
-  ;;; In-flight REPL printline's
-  ;;  --------------------------
-  
-  ;; place a stone on a given board:
+  ;;: --- In-flight REPL printline's
+  ;;
+  ;; Place a stone on a given board:
   (println (point->terminal-board (conj {:player :white } (position->new 1 1))(:board (current-board-state))))
 
   ;; Printline current board-state (the UI state in REPL.)
@@ -102,6 +100,159 @@
        println)
   ,
   )
+
+
+
+;;; ----- Hiccup rendering -----------------------------------------------------
+;;
+;; These vars and functions are hosted here primarily for the Notebooks
+;; stuff under `notebooks/gamestates.clj` et al.
+;;
+;; 1. Gamestate maps transforms to hiccup vectors.
+;; 2. CSS-grid goban with Go coordinates (columns A.. skipping I, rows n..1)
+;;    and round stones.
+;; 3. All styling is inline :style attributes -- a <style> block would get
+;;    its CSS escaped by hiccup (breaking selectors like `.goban > div`),
+;;    while attribute values are entity-decoded by the browser as intended.
+;;
+
+(def cell-size
+  "Goban intersection size in px (cf. 30px cell-size in the Swing board)."
+  34)
+
+(def goban-color "#dcb35c")
+(def line-color "#3a2c14")
+
+(def goban-style
+  (str "display:grid; width:max-content; background:" goban-color ";"
+       " border-top:2px solid " line-color ";"
+       " border-left:2px solid " line-color ";"))
+
+(def cell-style
+  (str "width:" cell-size "px; height:" cell-size "px; box-sizing:border-box;"
+       " border-right:1px solid " line-color ";"
+       " border-bottom:1px solid " line-color ";"
+       " position:relative;"))
+
+(def label-style
+  (str cell-style
+       " display:flex; align-items:center; justify-content:center;"
+       " font-size:11px; color:#5a4620;"))
+
+(def dot-style
+  "Star point (hoshi)."
+  (str "position:absolute; width:6px; height:6px; left:50%; top:50%;"
+       " margin:-3px 0 0 -3px; border-radius:50%; background:" line-color ";"))
+
+(def stone-styles
+  "Round stones, anchored inside their cell via position:absolute."
+  (let [base (str "position:absolute; top:2px; left:2px; right:2px; bottom:2px;"
+                  " border-radius:50%;")]
+    {:black (str base " background:radial-gradient(circle at 35% 30%, #777, #000 70%);")
+     :white (str base " background:radial-gradient(circle at 35% 30%, #fff, #c9c9c9 85%);"
+                 " border:1px solid #999;")}))
+
+(defn- column-letters
+  "Go column letters for an n x n board, skipping 'I' by convention."
+  [n]
+  (->> (map char (range (int \A) (+ (int \A) n 1)))
+       (remove #{\I})
+       (take n)))
+
+(defn- hoshi-points
+  "Star points for the standard board sizes (zero-indexed [x y])."
+  [n]
+  (case n
+    9  #{[2 2] [6 2] [2 6] [6 6] [4 4]}
+    13 #{[3 3] [9 3] [3 9] [9 9] [6 6]}
+    19 #{[3 3] [9 3] [15 3] [3 9] [9 9] [15 9] [3 15] [9 15] [15 15]}
+    nil))
+
+(defn- cell-hiccup
+  "One intersection: an optional star point and an optional stone."
+  [x y value hoshi?]
+  [:div {:class "cell" :style cell-style}
+   (when hoshi?
+     [:div {:class "dot" :style dot-style}])
+   (when value
+     [:div {:class (str "stone " (name value)) :style (get stone-styles value)}])])
+
+;;; Public API functions
+;;  --------------------
+;;
+
+(defn board->hiccup
+  "Render a board (vector of rows, values :black / :white / nil) as a
+   hiccup CSS-grid goban with coordinate labels.
+   Returns: hiccup vector."
+  [board]
+  (let [n       (count board)
+        letters (column-letters n)
+        hoshi   (hoshi-points n)]
+    [:div {:class "goban"
+           :style (str goban-style
+                       " grid-template-columns: repeat(" (inc n) ", " cell-size "px);"
+                       " grid-template-rows: repeat(" (inc n) ", " cell-size "px);")}
+     (concat
+      (cons [:div {:class "label" :style label-style} ""]
+            (map (fn [l] [:div {:class "label" :style label-style} (str l)]) letters))
+      (mapcat (fn [y]
+                (cons [:div {:class "label" :style label-style} (str (- n y))]
+                      (map (fn [x]
+                             (cell-hiccup x y (get-in board [y x]) (contains? hoshi [x y])))
+                           (range n))))
+              (range n)))]))
+
+(defn stone-counts
+  "Pure count of stones on a board vector.
+   Returns: {:black n :white m}."
+  [board]
+  (merge {:black 0 :white 0}
+         (frequencies (filter some? (mapcat identity board)))))
+
+(defn gamestate->hiccup
+  "Render a gamestate map {:board ... :current-player ...} as hiccup,
+   tagged :kind/hiccup so Clay/kindly renders it inline as HTML.
+   Returns: hiccup vector."
+  [{:keys [board current-player]}]
+  (let [{:keys [black white]} (stone-counts board)]
+    (with-meta
+      [:div {:class "gamestate"}
+       [:p {:class "status" :style "margin:0 0 .6em 0;"}
+        "to move: " [:b (name current-player)]
+        "  ·  black " (str black) "  ·  white " (str white)]
+       (board->hiccup board)]
+      {:kind/hiccup true})))
+
+
+(comment
+  (def example-game
+    "A mid-game 9x9 gamestate, as captured from the Swing board (see dev.clj)."
+    {:board          [[:black nil nil nil :black nil nil nil :white]
+                      [:white nil nil nil nil nil nil nil :black]
+                      [:black nil nil nil nil nil nil nil :white]
+                      [:white nil nil nil nil nil nil nil :black]
+                      [:black nil nil nil :black nil nil nil :white]
+                      [:white nil nil nil nil nil nil nil :black]
+                      [:black nil nil nil nil nil nil nil :white]
+                      [:white nil nil nil nil nil nil nil :black]
+                      [:black nil nil nil :white nil nil nil :white]]
+     :current-player :white})
+
+  ;; The raw map, as kindly renders it in the notebook:
+  example-game
+
+  ;; Rendered inline in the notebook (kindly renders hiccup as HTML):
+  (gamestate->hiccup example-game)
+
+  ;; And the opening sequence, built purely from engine helpers:
+  (gamestate->hiccup example-game)
+
+  ;; What is this?
+  (stone-counts example-game)
+  ,
+  )
+
 
 ;;; Playful board-states
 ;;  --------------------
@@ -164,9 +315,6 @@
 
     ,
     )
-
-
-
 
 
 ;;; Raw go board datastructure example
@@ -408,12 +556,10 @@
           (update-position-at-board (stone :white 3 4))
           (update-position-at-board (stone :white 5 4))
           (update-position-at-board (stone :white 4 5))
-          (tb/symbolic-board))))
+          (symbolic-board))))
 
   ;;---> comment
   )
-
-
 
 (comment
   ;; ---------------------------------------------------------------------------
@@ -434,7 +580,7 @@
 
   (println
    (->> example-saved-board-state
-        (tb/symbolic-board)))
+        (symbolic-board)))
 
   ;; ---> comment
   )
