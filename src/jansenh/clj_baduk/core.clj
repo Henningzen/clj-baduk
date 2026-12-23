@@ -17,7 +17,7 @@
   ^{:author  "Henning Jansen"
     :doc     "clj-baduk core namespace"
     :added   "0.1.0"
-    :version "0.1.4-SNAPSHOT"}
+    :version "0.1.4"}
   (:require [jansenh.clj-baduk.board :refer [create-frame]])
   (:gen-class))
 
