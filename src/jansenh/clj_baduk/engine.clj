@@ -116,10 +116,10 @@
        ;; 1. Validate player.
        #_(not (#{:black :white} player))
        #_(throw (ex-info "Invalid player value in initial map."
-                       {:type ::invalid-player
-                        :reason :initial-map-invalid
-                        :player player
-                        :map m}))
+                         {:type ::invalid-player
+                          :reason :initial-map-invalid
+                          :player player
+                          :map m}))
 
        ;; 2. Nothing to merge? We are done and return original input map,
        ;;    which can be a entirely new Go chain, with the let' data from
@@ -130,11 +130,11 @@
        ;; 3.Validate player in conjoining map.
        #_(not (#{:black :white} conj-player))
        #_(throw (ex-info "Invalid player value in conjoining map."
-                       {:type ::invalid-player
-                        :reason :update-map-invalid
-                        :player conj-player
-                        :update-map conj-chain
-                        :initial-map m}))
+                         {:type ::invalid-player
+                          :reason :update-map-invalid
+                          :player conj-player
+                          :update-map conj-chain
+                          :initial-map m}))
 
        ;; 4. Does the validated players match? Merge
        (= player conj-player)

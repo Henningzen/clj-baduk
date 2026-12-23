@@ -1,17 +1,24 @@
 #+title:  README
 #+author: Henning Jansen <henning.jansen@jansenh.no>
-#+date:   <2026-10-21 Wed>
+#+date:   <2026-12-23 Wed>
 #+STARTUP: overview
 
-* clj-baduk
+* clj-baduk - Deep Learning and the Game of Go
 
   Go game 'Baduk' written in Clojure for the fun of machine learning and
   super non-human intelligence!
 
   Baduk is the Korean ruleset on the classical East Asian boardgame also
-  known as Go.
+  known as Go. The end goal is to beat [[https://deepmind.google/][Google's DeepMind AlphaGo]].
 
-  *Version 0.1.4-SNAPSHOT*
+  The end goal goal might not be realistically within reach. A valid
+  substitute end goal can be to have fun, learn new conpects, hone my
+  Clojure skills and broadening my programming intuition.
+  
+** I am at version-0.1.4
+
+  Expected version-1.0 release is set to [[https://jansenh.no/posts/doomsday/][January 19th 2038]] (one day before
+  my planned retirement).
 
 
 ** Installation
@@ -61,21 +68,18 @@
    The gamestate map rendered hiccup-style inline in a Clay notebook.
 
    For now - use the REPL and initiate the notebooks from the comments
-   section in `notebooks/notebook.clj`, then render the actual gamestates
-   in `notebooks/gamestates.clj`
+   section in [[file:notebooks/notebook.clj][notebooks/notebook.clj]], then render the actual gamestates
+   in [[file:notebooks/gamestates.clj][notebooks/gamestates.clj]]
   
    #+BEGIN_SRC shell
-
-     # TODO: Work in progress - not fully functional yet:
-     # render the notebook statically to docs/gamestates.html:
+     # TODO: Work in progress - not fully understood yet:
      clojure -M:dev:clay -r notebooks/gamestates.clj
      # or run live/watch:
      clojure -M:dev:clay dev
    #+END_SRC
 
    #+BEGIN_SRC clojure
-
-     ;;; TODO: Work in progress - not fully functional yet:
+     ;;; TODO: Work in progress - not fully understood yet:
      ;; from a REPL with the :dev alias:
      (require 'gamestates)
      (gamestates/start-server!)  ; => "http://localhost:8080/"
@@ -142,7 +146,8 @@ the Free Software Foundation, either version 2 of the License, or (at your
 option) any later version, with the GNU Classpath Exception which is available
 at https://www.gnu.org/software/classpath/license.html.
 
-** Contact
+
+* Contact
 
 For any questions or feedback, please contact:
 
