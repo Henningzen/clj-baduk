@@ -15,7 +15,7 @@
   substitute end goal can be to have fun, learn new conpects, hone my
   Clojure skills and broadening my programming intuition.
   
-** I am at version-0.1.4
+** I am at version-0.1.5-SNAPSHOT
 
   Expected version-1.0 release is set to [[https://jansenh.no/posts/timeout-doomsday/][January 19th 2038]] (one day before
   my planned retirement).
