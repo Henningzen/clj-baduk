@@ -17,7 +17,7 @@
   
 ** I am at version-0.1.4
 
-  Expected version-1.0 release is set to [[https://jansenh.no/posts/doomsday/][January 19th 2038]] (one day before
+  Expected version-1.0 release is set to [[https://jansenh.no/posts/timeout-doomsday/][January 19th 2038]] (one day before
   my planned retirement).
 
 
